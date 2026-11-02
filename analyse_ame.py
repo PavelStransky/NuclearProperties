@@ -48,6 +48,9 @@ def import_masses():
             nuclide["b"] = float(b) / 1000
             nuclide["berror"] = float(line[68:78]) / 1000
 
+            # Mass uncertainty (uncertainty of the mass excess)
+            nuclide["Merror"] = float(line[42:54]) / 1000
+
             # Binding energy (capital B)
             nuclide["B"] = nuclide["b"] * nuclide["A"]
             nuclide["Berror"] = nuclide["berror"] * nuclide["A"]
@@ -127,6 +130,38 @@ def import_spins(nuclides):
             nuclide = nuclides_by_AZ[(A, Z)]
             nuclide["spin"] = spin
             nuclide["parity"] = parity
+
+
+def import_discovery_years():
+    """ Reads the years of discovery of all known nuclides (ground states) from the NUBASE data file,
+        including those whose masses have not been measured
+    """
+    discovered = []
+
+    with open(r"nubase_4.mas20.txt") as file:
+        for line in file:
+            # We skip the header
+            if line.startswith('#'):
+                continue
+
+            A = int(line[0:3])
+            Z = int(line[4:7])
+            iso = int(line[7:8])
+
+            # Only ground states
+            if iso != 0:
+                continue
+
+            year = line[114:118].strip()
+
+            # Nuclides predicted but not observed yet have no year of discovery
+            if year == "":
+                continue
+
+            discovered.append({"A": A, "Z": Z, "N": A - Z, "year": int(year)})
+
+    return discovered
+
 
 def max_nza(nuclides):
     """ Returns maximum values of the neutron number, proton number and mass number """
@@ -271,6 +306,23 @@ def separation(nuclides, N_diff=0, Z_diff=0):
         for Z in range(Z_diff, M_matrix.shape[1]):
             # A missing mass (NaN) gives NaN separation energy
             result[N, Z] = M_matrix[N - N_diff, Z - Z_diff] - M_matrix[N, Z] + M_diff
+
+    return result
+
+
+def shell_gap(nuclides, nucleon="n"):
+    """ Empirical shell gap matrix (peaks at magic numbers)
+        nucleon = "n" : delta_2n(N, Z) = S_2n(N, Z) - S_2n(N + 2, Z)
+        nucleon = "p" : delta_2p(N, Z) = S_2p(N, Z) - S_2p(N, Z + 2)
+    """
+    if nucleon == "n":
+        S2 = separation(nuclides, 2, 0)
+        result = np.full_like(S2, np.nan)
+        result[:-2, :] = S2[:-2, :] - S2[2:, :]
+    else:
+        S2 = separation(nuclides, 0, 2)
+        result = np.full_like(S2, np.nan)
+        result[:, :-2] = S2[:, :-2] - S2[:, 2:]
 
     return result
 
@@ -724,7 +776,19 @@ if __name__ == "__main__":
     plot_heatmap(SE, title="2n separation Energy", label="S2n [MeV]", vmin=0, vmax=25, under='gray')
     plot_isotope_lines(nuclides, SE, title="2n separation energy", label="S2n [MeV]")
 
+    gap = shell_gap(nuclides, "n")
+    plot_heatmap(gap, title="Two-neutron shell gaps", label="δ2n [MeV]", vmin=0, vmax=8)
+    plot_isotope_lines(nuclides, gap, title="Two-neutron shell gaps", label="δ2n [MeV]", Zs=[20, 28, 50, 82])
+
     SE = separation(nuclides, 2, 2)
     plot_heatmap(SE, title="α separation Energy", label="Sα [MeV]", vmin=-10, vmax=20)
 
     plot_nuclei_along_beta_stability(nuclides, best_params)
+
+    # History: all known nuclides by the year of discovery (227Ac has 1851 in NUBASE2020, below the scale)
+    discovered = import_discovery_years()
+    plot_heatmap(create_matrix(discovered, name="year"), title="Year of discovery", label="Year", vmin=1895, vmax=2025)
+
+    # Precision of the mass measurements (12C has zero uncertainty by definition of the atomic mass unit)
+    mass_error = np.log10(np.maximum(1000 * create_matrix(nuclides, name="Merror"), 1e-6))
+    plot_heatmap(mass_error, title="Mass uncertainty", label="log10(σM / keV)", vmin=-2, vmax=3)
