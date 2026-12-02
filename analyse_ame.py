@@ -1,3 +1,4 @@
+import csv
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib import colormaps
@@ -14,6 +15,10 @@ Mp = 938.2720882
 Mn = 939.5654205
 Me = 0.510998950
 u = 931.4941024
+
+# Spin g-factors of the free proton and neutron (the orbital g-factors are 1 and 0)
+gs_p = 5.5856946893
+gs_n = -3.82608545
 
 def import_masses():
     """ Reads binding energies and masses from the AME2020 data file """
@@ -130,6 +135,27 @@ def import_spins(nuclides):
             nuclide = nuclides_by_AZ[(A, Z)]
             nuclide["spin"] = spin
             nuclide["parity"] = parity
+
+
+def import_magnetic_moments(nuclides):
+    """ Reads ground-state magnetic dipole moments (in nuclear magnetons) from the IAEA LiveChart data file
+        and adds them to the nuclides array. Unknown values are NaN.
+        The file was downloaded from https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=all
+    """
+    nuclides_by_AZ = {(nuclide["A"], nuclide["Z"]): nuclide for nuclide in nuclides}
+
+    for nuclide in nuclides:
+        nuclide["mu"] = np.nan
+
+    with open(r"livechart_ground_states.csv", encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            Z = int(row["z"])
+            A = Z + int(row["n"])
+
+            if row["magnetic_dipole"] == "" or (A, Z) not in nuclides_by_AZ:
+                continue
+
+            nuclides_by_AZ[(A, Z)]["mu"] = float(row["magnetic_dipole"])
 
 
 def import_discovery_years():
@@ -728,6 +754,71 @@ def plot_nuclei_along_beta_stability(nuclides, params):
     plt.grid(alpha=0.5)
     plt.show()
 
+
+def schmidt(j, nucleon="p", branch=1, quenching=1):
+    """ Schmidt magnetic moment (in nuclear magnetons) of a single nucleon with the total angular momentum j
+        branch = 1 : j = l + 1/2, branch = -1 : j = l - 1/2
+        quenching : reduction factor of the spin g-factor (1 = free nucleon)
+    """
+    j = np.asarray(j, dtype=float)
+    gl, gs = (1, quenching * gs_p) if nucleon == "p" else (0, quenching * gs_n)
+
+    if branch == 1:
+        return (j - 1/2) * gl + gs / 2
+
+    return j / (j + 1) * ((j + 3/2) * gl - gs / 2)
+
+
+def plot_schmidt_lines(nuclides, nucleon="p", quenching=None):
+    """ Plots the ground-state magnetic moments of the odd-proton (nucleon = "p") or odd-neutron (nucleon = "n")
+        nuclei as a function of the spin J together with the Schmidt lines
+        quenching : if given, the Schmidt lines with the spin g-factor reduced by this factor are added (dashed)
+    """
+    colors = {1: '#2a78d6', -1: '#eb6834', 0: 'gray'}
+
+    # Odd-proton nuclei have odd Z and even N, odd-neutron nuclei vice versa
+    odd, even = ("Z", "N") if nucleon == "p" else ("N", "Z")
+
+    selected = [nuclide for nuclide in nuclides
+                if nuclide[odd] % 2 == 1 and nuclide[even] % 2 == 0 and nuclide["spin"] % 2 == 1 and not np.isnan(nuclide["mu"])]
+
+    js = np.array([nuclide["spin"] / 2 for nuclide in selected])
+    mus = np.array([nuclide["mu"] for nuclide in selected])
+
+    # In the single-particle model, the parity (-1)^l of the odd nucleon decides the branch:
+    # j = l + 1/2 has l = j - 1/2, j = l - 1/2 has l = j + 1/2 (branch 0 = parity unknown)
+    branches = np.zeros(len(selected), dtype=int)
+    for i, nuclide in enumerate(selected):
+        if not np.isnan(nuclide["parity"]):
+            branches[i] = 1 if nuclide["parity"] == (-1)**((nuclide["spin"] - 1) // 2) else -1
+
+    j_line = np.linspace(1/2, max(js), 100)
+
+    for branch, sign, opposite in [(1, "+", "-"), (-1, "-", "+")]:
+        plt.plot(j_line, schmidt(j_line, nucleon, branch), color=colors[branch], linewidth=1.5, label=f"Schmidt $j = l {sign} 1/2$")
+
+        if quenching is not None:
+            plt.plot(j_line, schmidt(j_line, nucleon, branch, quenching), color=colors[branch], linewidth=1, linestyle='--',
+                     label=rf"$g_s \times {quenching}$" if branch == 1 else None)
+
+        mask = branches == branch
+        plt.scatter(js[mask], mus[mask], color=colors[branch], alpha=0.6, label=rf"$\pi = (-1)^{{j {opposite} 1/2}}$")
+
+    mask = branches == 0
+    if np.any(mask):
+        plt.scatter(js[mask], mus[mask], color=colors[0], alpha=0.6, label="parity unknown")
+
+    j_ticks = np.arange(1/2, max(js) + 1, 1)
+    plt.xticks(j_ticks, [f"{2 * j:.0f}/2" for j in j_ticks])
+
+    plt.title(f"Magnetic moments of odd-{'proton' if nucleon == 'p' else 'neutron'} nuclei")
+    plt.xlabel('J')
+    plt.ylabel(r'$\mu$ [$\mu_N$]')
+    plt.legend(fontsize='small')
+    plt.grid(alpha=0.5)
+    plt.tight_layout()
+    plt.show()
+
 """ Main analysis """
 if __name__ == "__main__":
     nuclides = import_masses()
@@ -748,6 +839,13 @@ if __name__ == "__main__":
 
     parity_matrix = create_matrix(nuclides, name="parity")
     plot_heatmap(parity_matrix, title="Nuclear Parities", show_colorbar=False, vmin=-2.5, vmax=2.5, elements=5)
+
+    import_magnetic_moments(nuclides)
+    plot_heatmap(create_matrix(nuclides, name="mu"), title="Ground-state magnetic moments", label="μ [μN]", vmin=-3, vmax=7)
+
+    # Spin g-factor quenched to 60 % of the free-nucleon value (polarization of the core)
+    plot_schmidt_lines(nuclides, "p", quenching=0.6)
+    plot_schmidt_lines(nuclides, "n", quenching=0.6)
 
     plot_isotope_lines(nuclides, b_matrix, title="Binding energy per nucleon", Zs=[26])
     plot_beta_lines(b_matrix, title="Beta lines", As=[133,134])
