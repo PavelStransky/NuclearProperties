@@ -1,0 +1,959 @@
+% =====================================================================
+%  Magnetic dipole moments of nuclei and the Schmidt lines
+%  Lecture notes -- "The ground-state properties of nuclei"
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\numberwithin{equation}{section}
+\setlength{\parskip}{3pt}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\vl}{\mathbf l}
+\newcommand{\vs}{\mathbf s}
+\newcommand{\vj}{\mathbf j}
+\newcommand{\vJ}{\mathbf J}
+\newcommand{\vL}{\mathbf L}
+\newcommand{\vS}{\mathbf S}
+\newcommand{\vV}{\mathbf V}
+\newcommand{\vmu}{\boldsymbol{\mu}}
+\newcommand{\muN}{\mu_N}
+\newcommand{\half}{\tfrac12}
+\newcommand{\jg}{j_{>}}
+\newcommand{\jl}{j_{<}}
+\newcommand{\nuc}[2]{\ensuremath{{}^{#1}\mathrm{#2}}}
+\newcommand{\up}{{\uparrow}}
+\newcommand{\dn}{{\downarrow}}
+\newcommand{\eq}[1]{\cref{#1}}
+
+% colours of the two Schmidt lines (also distinguished by line style and marker)
+\definecolor{lineup}{RGB}{31,94,170}    % j = l + 1/2
+\definecolor{linelo}{RGB}{200,90,20}    % j = l - 1/2
+
+% ---------------------------------------------------------------- boxes
+\newtcolorbox{keybox}[1][]{enhanced, colback=blue!3!white,colframe=blue!45!black, boxrule=0.6pt, arc=1.5pt, left=6pt, right=6pt,top=3pt, bottom=3pt, fonttitle=\bfseries\small, title={#1}}
+\newtcolorbox{convbox}[1][]{enhanced, breakable, colback=black!3!white,colframe=black!45, boxrule=0.5pt, arc=1.5pt, left=6pt, right=6pt,fonttitle=\bfseries\small, title={#1}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{exercise}{Exercise}
+
+\crefname{exercise}{Exercise}{Exercises}
+\crefname{proposition}{Proposition}{Propositions}
+
+% =====================================================================
+\title{Magnetic dipole moments of nuclei and the Schmidt lines}
+
+\author{Pavel Stránský}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+These notes derive the magnetic dipole moments of odd-$A$ nuclei in the extreme single-particle shell model, which leads to the two \emph{Schmidt lines}.
+The derivation uses the projection theorem for vector operators and is checked directly with Clebsch--Gordan coefficients.
+We discuss the significance of the Schmidt lines as a parameter-free test of the shell model, as evidence for the strong spin--orbit coupling and as a tool for assigning orbitals and parities.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Motivation}
+\label{sec:intro}
+
+A nucleus with spin $J\ge\half$ has a magnetic dipole moment.
+Of all static moments, the magnetic dipole moment is the most directly connected with the single-particle structure of the nucleus:
+\begin{itemize}[nosep]
+  \item the magnetic dipole operator is a sum of one-body operators that do not depend on the radial coordinate, so the radial wave functions drop out in the simplest model and only angular-momentum algebra remains;
+  \item paired nucleons (coupled to $J=0$) do not contribute, so the moment is dominated by the last, unpaired nucleon(s);
+  \item the spin and orbital contributions have very different weights ($g_s\gg g_l$ for protons, $g_l=0$ for neutrons), so the moment is sensitive to how $\vl$ and $\vs$ are coupled.
+\end{itemize}
+
+The result of the simplest model, the extreme single-particle shell model, is a pair of curves $\mu(j)$ for odd-proton nuclei and another pair for odd-neutron nuclei, the \emph{Schmidt lines}~\cite{Schmidt1937}.
+Schmidt observed in 1937 that the measured moments lie between these curves and tend to cluster near one or the other.
+The shell model with strong spin--orbit coupling of 1949 explained which nuclei belong to which curve, and the grouping became part of the evidence for it~\cite{Mayer1949,HJS1949}.
+Since then the \emph{deviations} from the Schmidt values have become a quantitative tool for studying nuclear structure beyond the independent-particle picture~\cite{CastelTowner}.
+
+% =====================================================================
+\section{Conventions}
+\label{sec:conventions}
+\begin{itemize}
+    \item\emph{Angular momenta} are measured in units of $\hbar$:
+        $\vl$, $\vs$ and $\vj=\vl+\vs$ for a single nucleon, $\vJ$ for the nucleus, and $\vL$, $\vS$ for the total orbital angular momentum and the total spin.
+        The state $|j\,m\rangle$ has $\vj^2=j(j+1)$ and $j_z=m$.
+    \item\emph{Nuclear magneton}
+        \begin{equation}
+            \muN=\frac{e\hbar}{2m_p}=5.0508\times10^{-27}\ \mathrm{J\,T^{-1}}=3.1525\times10^{-8}\ \mathrm{eV\,T^{-1}}.
+        \end{equation}
+        Unless stated otherwise, numerical values of magnetic moments are given in units of $\muN$.
+    \item\emph{Spectroscopic notation} $s,p,d,f,g,h,i,j$ is used for $l=0,\dots,7$.
+        The two spin--orbit partners of a given $l$ are denoted
+        \begin{equation}
+            \jg=l+\tfrac12,\qquad \jl=l-\tfrac12.
+        \end{equation}
+    \item\emph{Clebsch--Gordan coefficients} $\langle j_1m_1\,j_2m_2|JM\rangle$ follow the Condon--Shortley phase convention.
+    \item\emph{Isospin} projection is $\tau_3=+1$ for a proton and $\tau_3=-1$ for a neutron.
+\end{itemize}
+
+Some sources use the opposite isospin convention, $\tau_3=+1$ for a neutron.
+Then the sign of the isovector parts in \cref{sec:isospin,sec:mirror} changes, but the physical results are the same.
+
+% =====================================================================
+\section{The magnetic dipole operator}
+\label{sec:operator}
+
+\subsection{One-body operator}
+
+A point particle with charge $q$, mass $m$, orbital angular momentum $\vl$ and spin $\vs$ has the magnetic moment $(q\hbar/2m)(g_l\vl+g_s\vs)$.
+For nucleons it is common to measure everything in $\muN$, so that the free proton has $g_l=1$.
+In the impulse approximation (one-body currents only) the magnetic dipole operator of the nucleus is
+\begin{keybox}[Magnetic dipole operator]
+\begin{equation}\label{eq:muop}
+  \hat\vmu=\muN\sum_{k=1}^{A}\left(g_l^{(k)}\,\vl_k+g_s^{(k)}\,\vs_k\right),
+\end{equation}
+\begin{equation}\label{eq:gfree}
+  g_l^{p}=1,\qquad g_l^{n}=0,\qquad
+  g_s^{p}=2\frac{\mu_p}{\muN}=5.5857,\qquad g_s^{n}=2\frac{\mu_n}{\muN}=-3.8261 .
+\end{equation}
+\end{keybox}
+\noindent
+The free-nucleon moments are~\cite{CODATA2018}
+\begin{equation}
+  \mu_p=2.792\,847\,\muN,\qquad \mu_n=-1.913\,043\,\muN .
+\end{equation}
+A Dirac point particle would have $g_s^p=2$ and $g_s^n=0$.
+The large differences, the \emph{anomalous} moments $\kappa_p=1.793$ and $\kappa_n=-1.913$, reflect the quark--gluon structure of the nucleon.
+
+The orbital part is not affected by these anomalies.
+A neutron carries no charge, so its orbital motion produces no current and $g_l^n=0$ in the impulse approximation.
+
+\subsection{Definition of the magnetic moment}
+
+The magnetic moment $\mu$ of a nuclear state $|J\,M\rangle$ is defined as the expectation value of $\hat\mu_z$ in the substate with maximal projection:
+\begin{equation}\label{eq:mudef}
+  \boxed{\mu\equiv\langle J,M{=}J\,|\,\hat\mu_z\,|\,J,M{=}J\rangle}
+  \qquad\text{and}\qquad g\equiv\frac{\mu}{J\,\muN}.
+\end{equation}
+By the Wigner--Eckart theorem, all other matrix elements of $\hat\vmu$ in the multiplet follow from this one number,
+\begin{equation}
+  \langle JM|\hat\vmu|JM'\rangle=g\muN\,\langle JM|\vJ|JM'\rangle
+\end{equation}
+(see \cref{sec:projection}).
+The quantity $g$ is the nuclear $g$-factor.
+It is what experiments such as nuclear magnetic resonance or perturbed angular distributions measure through the Larmor frequency
+\begin{equation}
+  \omega_L=\frac{g\muN B}{\hbar}.
+\end{equation}
+
+\begin{remark}
+Operator $\hat\vmu$ is a rank-1 tensor, so $\mu=0$ for $J=0$, and a state needs $J\ge\half$ to have a dipole moment.
+Operator $\hat\vmu$ is an axial vector (even under parity) and odd under time reversal.
+For states of good parity and with time-reversal invariance, the only non-vanishing static moments are therefore the electric moments of even rank ($E0$, $E2$, \dots) and the magnetic moments of odd rank ($M1$, $M3$, \dots).
+An electric dipole moment of a nucleus would violate both $P$ and $T$.
+\end{remark}
+
+\subsection{Isoscalar and isovector parts}
+\label{sec:isospin}
+
+The free $g$-factors can be written as
+\begin{equation}\label{eq:isospin}
+  g=g^{(0)}+g^{(1)}\tau_3
+\end{equation}
+with
+\begin{equation}
+  g_l^{(0)}=g_l^{(1)}=\tfrac12,\qquad
+  g_s^{(0)}=\tfrac12\left(g_s^p+g_s^n\right)=0.880,\qquad
+  g_s^{(1)}=\tfrac12\left(g_s^p-g_s^n\right)=4.706 .
+\end{equation}
+The isoscalar spin $g$-factor is small, the isovector one is large.
+This asymmetry is used in \cref{sec:mirror}.
+
+% =====================================================================
+\section{The extreme single-particle model}
+\label{sec:model}
+
+Consider an odd-$A$ nucleus with an odd number of protons and an even number of neutrons, or vice versa.
+The \emph{extreme single-particle model} assumes:
+\begin{enumerate}[label=(\roman*), nosep]
+  \item all nucleons except the last, unpaired one are coupled in pairs to total angular momentum zero and form an inert core;
+  \item the odd nucleon occupies a pure single-particle orbit $|n\,l\,j\,m\rangle$ of the spherical shell model, with $j=l\pm\half$;
+  \item the nucleons carry their free $g$-factors and the magnetic moment operator is the one-body operator \eq{eq:muop}.
+\end{enumerate}
+Assumption~(i) reflects the short-range, attractive pairing interaction, which favours pairs of identical nucleons in time-reversed orbits coupled to $J=0$.
+It explains the empirical fact that all even--even ground states have $J^\pi=0^+$.
+Under these assumptions
+\begin{equation}\label{eq:Jpi}
+  J=j,\qquad \pi=(-1)^l ,
+\end{equation}
+and the core does not contribute to the moment.
+The state is a product of the core state and the single-particle state, and $\hat\vmu=\hat\vmu_{\rm core}+\hat\vmu_{\rm odd}$, so
+\begin{equation}
+  \mu=\langle\text{core}|\hat\mu_{z,\rm core}|\text{core}\rangle+\langle j|\hat\mu_{z,\rm odd}|j\rangle .
+\end{equation}
+The first term vanishes for a $J=0$ core by the Wigner--Eckart theorem.
+Hence
+\begin{equation}\label{eq:musp}
+  \mu=\muN\left\langle l\,\half\,j,\,m{=}j\,\middle|\,g_l\,l_z+g_s\,s_z\,\middle|\,l\,\half\,j,\,m{=}j\right\rangle .
+\end{equation}
+The radial quantum number $n$ does not appear: the operator acts only on the angular and spin coordinates.
+
+% =====================================================================
+\section{Derivation of the Schmidt formulas}
+\label{sec:derivation}
+
+The derivation follows the standard textbook route, see e.g.\ Ref.~\cite{BM1}.
+
+\subsection{The projection theorem}
+\label{sec:projection}
+
+\begin{proposition}[Projection theorem]\label{prop:projection}
+Let $\vV$ be a vector operator and $\vj$ the angular momentum.
+Within a multiplet of fixed $j$ (and fixed other quantum numbers $\alpha$),
+\begin{equation}\label{eq:projection}
+  \langle\alpha jm|\vV|\alpha jm'\rangle
+  =\frac{\langle\alpha j|\vV\cdot\vj|\alpha j\rangle}{j(j+1)}\,
+   \langle\alpha jm|\vj|\alpha jm'\rangle .
+\end{equation}
+In particular,
+\begin{equation}\label{eq:projectionz}
+  \langle V_z\rangle_{m=j}=\frac{\langle\vV\cdot\vj\rangle}{j+1}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By the Wigner--Eckart theorem, the matrix elements of the spherical components $V_q$ and $j_q$ inside the multiplet are both proportional to the same Clebsch--Gordan coefficient $\langle jm'\,1q|jm\rangle$; only the reduced matrix elements differ.
+Hence $\langle jm|\vV|jm'\rangle=c\,\langle jm|\vj|jm'\rangle$ with a constant $c$ independent of $m,m'$.
+Since $\vj$ does not connect different $j$ or $\alpha$, inserting a complete set of states in $\vV\cdot\vj$ requires only the states of the multiplet:
+\begin{equation*}
+  \langle jm|\vV\cdot\vj|jm\rangle=\sum_{m'}\langle jm|\vV|jm'\rangle\cdot\langle jm'|\vj|jm\rangle
+  =c\,\langle jm|\vj^2|jm\rangle=c\,j(j+1).
+\end{equation*}
+Thus $c=\langle\vV\cdot\vj\rangle/[j(j+1)]$, and $\langle V_z\rangle_{m=j}=c\,j$.
+\end{proof}
+
+Physically, only the component of $\vV$ along $\vj$ survives the averaging over the precession of $\vl$ and $\vs$ about $\vj$; the component perpendicular to $\vj$ averages to zero (\cref{fig:vector}).
+
+\subsection{The Land\'e formula for \texorpdfstring{$g_j$}{g\_j}}
+
+Apply \eq{eq:projectionz} to $\vV=g_l\vl+g_s\vs$.
+With $\vj=\vl+\vs$,
+\begin{equation}\label{eq:dots}
+  \vl\cdot\vj=\tfrac12\left(\vj^2+\vl^2-\vs^2\right),\qquad
+  \vs\cdot\vj=\tfrac12\left(\vj^2-\vl^2+\vs^2\right),
+\end{equation}
+both of which are diagonal in $|l\,\half\,j\,m\rangle$.
+With $s(s+1)=\tfrac34$ we get:
+\begin{keybox}[Land\'e formula]
+\begin{equation}\label{eq:lande}
+  \mu=g_j\,j\,\muN,\qquad
+  g_j=\frac{g_l\left[j(j+1)+l(l+1)-\tfrac34\right]+g_s\left[j(j+1)-l(l+1)+\tfrac34\right]}{2\,j(j+1)} .
+\end{equation}
+\end{keybox}
+\noindent
+This is the same formula as the \emph{Land\'e $g$-factor} of atomic physics; only the values of $g_l$ and $g_s$ differ.
+
+\subsection{The two cases \texorpdfstring{$j=l\pm\frac12$}{j = l +- 1/2}}
+
+\paragraph{Spin parallel, $j=l+\half$.}
+Substitute $l=j-\half$, i.e.\ $l(l+1)=j^2-\tfrac14$.
+The two brackets in \eq{eq:lande} become
+\begin{equation}
+  j(j+1)+j^2-1=(2j-1)(j+1),\qquad j(j+1)-j^2+1=j+1,
+\end{equation}
+so $g_j=[(2j-1)g_l+g_s]/(2j)$ and
+\begin{equation}\label{eq:schmidt_up}
+  \mu_{j=l+1/2}=\left[\left(j-\tfrac12\right)g_l+\tfrac12g_s\right]\muN
+  =\left(g_l\,l+\tfrac12\,g_s\right)\muN .
+\end{equation}
+
+\paragraph{Spin antiparallel, $j=l-\half$.}
+Substitute $l=j+\half$, i.e.\ $l(l+1)=j^2+2j+\tfrac34$.
+The brackets become
+\begin{equation}
+  j(j+1)+j^2+2j=j(2j+3),\qquad j(j+1)-j^2-2j=-j,
+\end{equation}
+so $g_j=[(2j+3)g_l-g_s]/[2(j+1)]$ and
+\begin{equation}\label{eq:schmidt_lo}
+  \mu_{j=l-1/2}=\frac{j}{j+1}\left[\left(j+\tfrac32\right)g_l-\tfrac12g_s\right]\muN .
+\end{equation}
+
+\begin{keybox}[Schmidt formulas]
+\begin{equation}\label{eq:schmidt}
+  \frac{\mu}{\muN}=
+  \begin{cases}
+    g_l\,l+\tfrac12\,g_s, & j=l+\tfrac12,\\[6pt]
+    \dfrac{j}{j+1}\left[\left(j+\tfrac32\right)g_l-\tfrac12\,g_s\right], & j=l-\tfrac12.
+  \end{cases}
+\end{equation}
+With the free $g$-factors \eq{eq:gfree}:
+\begin{align}
+  \text{odd proton:}&\quad
+  \frac{\mu}{\muN}=
+  \begin{cases}
+    j+2.293, & j=l+\tfrac12,\\[4pt]
+    \dfrac{j\,(j-1.293)}{j+1}, & j=l-\tfrac12,
+  \end{cases}\label{eq:schmidt_p}\\[6pt]
+  \text{odd neutron:}&\quad
+  \frac{\mu}{\muN}=
+  \begin{cases}
+    -1.913, & j=l+\tfrac12,\\[4pt]
+    +1.913\,\dfrac{j}{j+1}, & j=l-\tfrac12.
+  \end{cases}\label{eq:schmidt_n}
+\end{align}
+\end{keybox}
+\noindent
+The numbers $2.293=\mu_p-\half$ and $1.293=\mu_p-\tfrac32$ follow from $\half g_s^p=\mu_p$; for neutrons $\half g_s^n=\mu_n$.
+For an odd neutron with $j=l+\half$ the orbital motion contributes nothing and the spin is fully aligned, so $\mu=\mu_n$ independently of $j$.
+
+\subsection{Direct derivation with Clebsch--Gordan coefficients}
+\label{sec:CG}
+
+The projection theorem can be avoided by writing the state with $m=j$ explicitly in the uncoupled basis $|l\,m_l\rangle|m_s\rangle$, in which $g_ll_z+g_ss_z$ is diagonal.
+
+\paragraph{Case $j=l+\half$.}
+The state with $m=j$ is the stretched state $|l,l\rangle|\up\rangle$.
+Then $\langle l_z\rangle=l$ and $\langle s_z\rangle=\half$, which reproduces \eq{eq:schmidt_up} immediately.
+
+\paragraph{Case $j=l-\half$.}
+The Clebsch--Gordan coefficients give
+\begin{equation}\label{eq:CGstate}
+  |l\,\half;\,j{=}l-\half,\,m{=}j\rangle
+  =\sqrt{\frac{2l}{2l+1}}\;|l,l\rangle|\dn\rangle
+  -\sqrt{\frac{1}{2l+1}}\;|l,l-1\rangle|\up\rangle .
+\end{equation}
+The expectation values are
+\begin{equation}
+  \langle l_z\rangle=\frac{2l\cdot l+(l-1)}{2l+1}=\frac{(2l-1)(l+1)}{2l+1},\qquad
+  \langle s_z\rangle=\frac{-l+\half}{2l+1}=-\frac{2l-1}{2(2l+1)} .
+\end{equation}
+With $2l-1=2j$, $l+1=j+\tfrac32$ and $2l+1=2(j+1)$ this is
+\begin{equation}
+  \langle l_z\rangle=\frac{j\left(j+\tfrac32\right)}{j+1},\qquad
+  \langle s_z\rangle=-\frac{j}{2(j+1)},
+\end{equation}
+and $\mu=g_l\langle l_z\rangle+g_s\langle s_z\rangle$ reproduces \eq{eq:schmidt_lo}.
+
+The two cases thus differ in the spin alignment:
+\begin{equation}\label{eq:sz}
+  \langle s_z\rangle_{m=j}=
+  \begin{cases}
+    +\tfrac12, & j=l+\half,\\[2pt]
+    -\dfrac{j}{2(j+1)}, & j=l-\half .
+  \end{cases}
+\end{equation}
+
+\subsection{Vector model}
+
+The semiclassical picture is shown in \cref{fig:vector}.
+Because $g_s\ne g_l$, the vector $g_l\vl+g_s\vs$ is not parallel to $\vj$.
+The vectors $\vl$ and $\vs$ precess about $\vj$, and only the projection of $g_l\vl+g_s\vs$ onto $\vj$ survives the time average.
+This projection is what the projection theorem \eq{eq:projection} expresses.
+Note one quantum-mechanical subtlety: the classical length of $\vj$ is $\sqrt{j(j+1)}$, but the magnetic moment is defined with $M=J$ in \eq{eq:mudef}, which gives $g_jj$ rather than $g_j\sqrt{j(j+1)}$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.05, >={Stealth[length=2.4mm]}, font=\small]
+  % geometry for l = 2, s = 1/2, j = 5/2 (lengths sqrt(l(l+1)) etc.)
+  \coordinate (O) at (0,0);
+  \coordinate (J) at (0,2.958);
+  \coordinate (L) at (-0.634,2.366);
+  % precession cone of l and s about j
+  \draw[black!30, densely dashed] (0,2.366) ellipse (0.634 and 0.16);
+  \draw[black!30, densely dashed] (O) -- (0.634,2.366);
+  \draw[very thick, ->, black] (O) -- (J) node[above] {$\vj$};
+  \draw[thick, ->, black!70] (O) -- (L) node[left] {$\vl$};
+  \draw[thick, ->, black!70] (L) -- (J) node[pos=0.55, above left=-1pt] {$\vs$};
+  % mu vector (proton, scaled by 1/2): g_l l + g_s s = (2.907, 5.673)
+  \draw[very thick, ->, red!65!black] (O) -- (1.453,2.837)
+       node[right] {$\tfrac12(g_l\vl+g_s\vs)$};
+  \draw[densely dotted, thick, red!65!black] (1.453,2.837) -- (0,2.837);
+  \fill[red!65!black] (0,2.837) circle (1.4pt);
+  \node[red!65!black, anchor=east] at (-0.7,3.25) {projection on $\vj$};
+  \draw[red!65!black, -{Stealth[length=1.6mm]}] (-0.75,3.18) -- (-0.08,2.88);
+  % second panel: l = 3, s = 1/2, j = 5/2
+  \begin{scope}[xshift=7cm]
+    \coordinate (O) at (0,0);
+    \coordinate (J) at (0,2.958);
+    \coordinate (L) at (-0.756,3.381);
+    \draw[very thick, ->, black] (O) -- (J) node[above right=-1pt] {$\vj$};
+    \draw[thick, ->, black!70] (O) -- (L) node[left] {$\vl$};
+    \draw[thick, ->, black!70] (L) -- (J) node[pos=0.5, below left=-1pt] {$\vs$};
+    % mu (proton) = l + 5.586 s = (3.467,1.018), scaled by 1/2
+    \draw[very thick, ->, red!65!black] (O) -- (1.734,0.509)
+         node[right] {$\tfrac12(g_l\vl+g_s\vs)$};
+    \draw[densely dotted, thick, red!65!black] (1.734,0.509) -- (0,0.509);
+    \fill[red!65!black] (0,0.509) circle (1.4pt);
+  \end{scope}
+  \node at (0.4,-0.5) {(a) $d_{5/2}$: $j=l+\tfrac12$};
+  \node at (7.4,-0.5) {(b) $f_{5/2}$: $j=l-\tfrac12$};
+\end{tikzpicture}
+\caption{Vector model for an odd proton with $j=5/2$, drawn to scale with lengths $\sqrt{l(l+1)}$, $\sqrt{s(s+1)}$ and $\sqrt{j(j+1)}$.
+The red arrow is $g_l\vl+g_s\vs$ (scaled by $\tfrac12$), which is not parallel to $\vj$.
+Only its projection onto $\vj$ (red dot) survives the precession.
+(a)~Spin parallel to $\vl$: the large $g_s$ adds to the orbital part.
+(b)~Spin antiparallel: the spin part nearly cancels the orbital part, and the moment is small.}
+\label{fig:vector}
+\end{figure}
+
+\subsection{Compact forms}
+
+Dividing \eq{eq:schmidt} by $j$ gives a symmetric form for the $g$-factor,
+\begin{equation}\label{eq:gjcompact}
+  g_j=g_l\pm\frac{g_s-g_l}{2l+1}\qquad\text{for}\qquad j=l\pm\tfrac12 .
+\end{equation}
+Equivalently,
+\begin{equation}\label{eq:mugs}
+  \mu=\left[g_lj+(g_s-g_l)\langle s_z\rangle\right]\muN,
+\end{equation}
+which with \eq{eq:sz} reads
+\begin{equation}\label{eq:mucompact}
+  \frac{\mu}{\muN}=g_l\,j\;+\;\frac{g_s-g_l}{2}\times
+  \begin{cases}
+    +1, & j=l+\half,\\[2pt]
+    -\dfrac{j}{j+1}, & j=l-\half .
+  \end{cases}
+\end{equation}
+Two features are visible at once:
+\begin{itemize}[nosep]
+  \item the two lines bracket the ``orbital'' value $g_lj$ ($=j$ for protons, $0$ for neutrons);
+  \item their separation is proportional to $g_s-g_l$.
+        Anything that reduces the effective value of $|g_s-g_l|$ moves \emph{both} lines towards the centre.
+\end{itemize}
+For large $j$ the two lines become parallel (for protons, both have slope 1) and their separation tends to $g_s-g_l$, i.e.\ $4.586$ for protons and $3.826$ for neutrons.
+
+Relation \eq{eq:mugs}, with $j$ and $s_z$ replaced by the total $J$ and $S_z$, holds for any state in which all contributing nucleons have the same $g_l$ and $g_s$.
+It is used in \cref{sec:limits,sec:mirror}.
+
+\subsection{Numerical values}
+
+\Cref{tab:schmidt} lists the Schmidt values for all orbitals up to $l=7$.
+
+\begin{table}[ht]
+\centering
+\caption{Schmidt moments $\mu$ (in $\muN$) and $g$-factors $g_j=\mu/j$ for a single proton or neutron, with free-nucleon $g$-factors.}
+\label{tab:schmidt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{lcrrrr}
+\toprule
+orbital & $\pi=(-1)^l$ & $\mu_p$ & $g_j^p$ & $\mu_n$ & $g_j^n$\\
+\midrule
+$s_{1/2}$  & $+$ & $2.793$ & $5.586$  & $-1.913$ & $-3.826$\\
+$p_{1/2}$  & $-$ & $-0.264$ & $-0.529$ & $0.638$ & $1.275$\\
+$p_{3/2}$  & $-$ & $3.793$ & $2.529$  & $-1.913$ & $-1.275$\\
+$d_{3/2}$  & $+$ & $0.124$ & $0.083$  & $1.148$ & $0.765$\\
+$d_{5/2}$  & $+$ & $4.793$ & $1.917$  & $-1.913$ & $-0.765$\\
+$f_{5/2}$  & $-$ & $0.862$ & $0.345$  & $1.366$ & $0.547$\\
+$f_{7/2}$  & $-$ & $5.793$ & $1.655$  & $-1.913$ & $-0.547$\\
+$g_{7/2}$  & $+$ & $1.717$ & $0.490$  & $1.488$ & $0.425$\\
+$g_{9/2}$  & $+$ & $6.793$ & $1.510$  & $-1.913$ & $-0.425$\\
+$h_{9/2}$  & $-$ & $2.624$ & $0.583$  & $1.565$ & $0.348$\\
+$h_{11/2}$ & $-$ & $7.793$ & $1.417$  & $-1.913$ & $-0.348$\\
+$i_{11/2}$ & $+$ & $3.560$ & $0.647$  & $1.619$ & $0.294$\\
+$i_{13/2}$ & $+$ & $8.793$ & $1.353$  & $-1.913$ & $-0.294$\\
+$j_{13/2}$ & $-$ & $4.513$ & $0.694$  & $1.658$ & $0.255$\\
+$j_{15/2}$ & $-$ & $9.793$ & $1.306$  & $-1.913$ & $-0.255$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three observations:
+\begin{itemize}[nosep]
+  \item The proton $p_{1/2}$ moment is \emph{negative}: the antiparallel spin ($g_s^p>0$) outweighs the orbital contribution.
+        The proton $j=l-\half$ line changes sign at $j=1.293$.
+  \item The neutron $j=l-\half$ moments are \emph{positive}: the neutron spin points opposite to $\vj$, and $g_s^n<0$.
+  \item For a given $j$ the two families have opposite parity.
+        A measured $\mu$ that clearly belongs to one family therefore fixes $l$ and the parity.
+\end{itemize}
+
+% =====================================================================
+\section{The Schmidt diagram}
+\label{sec:diagram}
+
+Plotting \eq{eq:schmidt} as a function of $j$ gives two lines for odd-proton and two lines for odd-neutron nuclei (\cref{fig:schmidt_p,fig:schmidt_n}).
+Experimental ground-state moments of odd-$A$ nuclei are plotted at $J=j$.
+The measured parity decides the family: for a given $J$, the values $l=J-\half$ and $l=J+\half$ have opposite parity, so $J^\pi$ fixes $l$.
+In the figures, the marker shows which family the measured $J^\pi$ belongs to.
+\begin{itemize}[nosep]
+  \item The lines are drawn as continuous curves for readability, but only the values at half-integer $j$ have a meaning.
+  \item The data points at equal $j$ are spread sideways so that they do not overlap.
+  \item The experimental values are taken from the compilations of Stone~\cite{Stone2005,Stone2019}.\footnote{Other possible sources include the \texttt{magnetic\_dipole} column of the IAEA LiveChart ground-state table.}
+\end{itemize}
+
+% ---------------------------------------------------------------- proton plot
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=9.2cm,
+  xmin=0, xmax=5, ymin=-1, ymax=7.5,
+  xtick={0.5,1.5,2.5,3.5,4.5},
+  xticklabels={$\tfrac12$,$\tfrac32$,$\tfrac52$,$\tfrac72$,$\tfrac92$},
+  xlabel={nuclear spin $J=j$}, ylabel={$\mu\ (\muN)$},
+  ytick={-1,0,1,...,7},
+  grid=major, grid style={black!8},
+  legend pos=north west, legend cell align=left,
+  legend style={font=\footnotesize, draw=black!30},
+  title={Odd-proton nuclei},
+]
+\addplot[lineup, line width=1pt, domain=0.35:4.65, samples=2] {x+2.293};
+\addlegendentry{Schmidt line $j=l+\frac12$}
+\addplot[linelo, line width=1pt, dashed, domain=0.35:4.65, samples=60] {x*(x-1.293)/(x+1)};
+\addlegendentry{Schmidt line $j=l-\frac12$}
+\addplot[only marks, mark=*, mark size=1.8pt, lineup, fill=lineup!70] coordinates {
+(0.420,2.979) (0.460,2.629) (0.500,1.132) (0.540,1.638) (0.580,1.876) (1.380,3.256)
+(1.420,2.689) (1.460,2.227) (1.500,2.382) (1.540,2.017) (1.580,2.562) (1.620,2.751)
+(2.440,4.721) (2.480,3.642) (2.520,3.363) (2.560,2.813) (3.440,5.431) (3.480,4.756)
+(3.520,5.149) (3.560,4.627) (4.480,6.170) (4.520,5.541)};
+\addlegendentry{data, $J^\pi$ with $l=J-\frac12$}
+\addplot[only marks, mark=triangle*, mark size=2.4pt, linelo, fill=linelo!70] coordinates {
+(0.420,-0.283) (0.460,-0.137) (0.500,-0.088) (0.540,-0.114) (0.580,-0.131) (1.420,2.217)
+(1.460,0.822) (1.500,0.684) (1.540,0.391) (1.580,0.146) (2.500,1.353) (3.460,2.582)
+(3.500,2.783) (3.540,2.550) (4.500,4.092)};
+\addlegendentry{data, $J^\pi$ with $l=J+\frac12$}
+% labels
+\node[font=\scriptsize, anchor=east]  at (axis cs:0.40,2.979) {\nuc{3}{H}};
+\node[font=\scriptsize, anchor=west]  at (axis cs:0.60,1.876) {\nuc{207}{Tl}};
+\node[font=\scriptsize, anchor=north] at (axis cs:0.42,-0.36) {\nuc{15}{N}};
+\node[font=\scriptsize, anchor=south] at (axis cs:1.38,3.30) {\nuc{7}{Li}};
+\node[font=\scriptsize, anchor=west]  at (axis cs:1.62,2.217) {\nuc{23}{Na}};
+\node[font=\scriptsize, anchor=west]  at (axis cs:1.62,0.391) {\nuc{39}{K}};
+\node[font=\scriptsize, anchor=south east] at (axis cs:2.42,4.74) {\nuc{17}{F}};
+\node[font=\scriptsize, anchor=east]  at (axis cs:3.40,5.431) {\nuc{41}{Sc}};
+\node[font=\scriptsize, anchor=east]  at (axis cs:4.44,6.170) {\nuc{93}{Nb}};
+\node[font=\scriptsize, anchor=west]  at (axis cs:4.55,4.092) {\nuc{209}{Bi}};
+\node[font=\scriptsize, anchor=west]  at (axis cs:3.60,2.55) {\nuc{123}{Sb}, \nuc{133}{Cs}};
+\end{axis}
+\end{tikzpicture}
+\caption{Schmidt diagram for odd-proton nuclei: Schmidt lines \eq{eq:schmidt} with free $g$-factors and measured ground-state moments.
+Circles: ground states with $J=l+\half$ [parity $(-1)^{J-1/2}$]; triangles: $J=l-\half$ [parity $(-1)^{J+1/2}$].}
+\label{fig:schmidt_p}
+\end{figure}
+
+% ---------------------------------------------------------------- neutron plot
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.92\textwidth, height=8.6cm,
+  xmin=0, xmax=5, ymin=-2.5, ymax=3.0,
+  xtick={0.5,1.5,2.5,3.5,4.5},
+  xticklabels={$\tfrac12$,$\tfrac32$,$\tfrac52$,$\tfrac72$,$\tfrac92$},
+  xlabel={nuclear spin $J=j$}, ylabel={$\mu\ (\muN)$},
+  ytick={-2.5,-2,...,2.5},
+  grid=major, grid style={black!8},
+  legend pos=north east, legend cell align=left,
+  legend style={font=\footnotesize, draw=black!30},
+  title={Odd-neutron nuclei},
+]
+\addplot[lineup, line width=1pt, domain=0.35:4.65, samples=2] {-1.913};
+\addlegendentry{Schmidt line $j=l+\frac12$}
+\addplot[linelo, line width=1pt, dashed, domain=0.35:4.65, samples=60] {1.913*x/(x+1)};
+\addlegendentry{Schmidt line $j=l-\frac12$}
+\addplot[only marks, mark=*, mark size=1.8pt, lineup, fill=lineup!70] coordinates {
+(0.360,-2.128) (0.400,-0.555) (0.440,-0.595) (0.480,-0.622) (0.520,-1.001) (0.560,-1.047)
+(0.600,-0.888) (0.640,-0.778) (1.440,-1.178) (1.480,-0.475) (1.520,-0.750) (1.560,-0.560)
+(2.420,-1.894) (2.460,-0.855) (2.500,-1.304) (2.540,-0.914) (2.580,-0.642) (3.440,-1.595)
+(3.480,-1.318) (3.520,-1.104) (3.560,-1.065) (4.440,-0.879) (4.480,-0.971) (4.520,-1.094)
+(4.560,-1.474)};
+\addlegendentry{data, $J^\pi$ with $l=J-\frac12$}
+\addplot[only marks, mark=triangle*, mark size=2.4pt, linelo, fill=linelo!70] coordinates {
+(0.380,0.702) (0.420,0.719) (0.460,0.535) (0.500,0.091) (0.540,0.610) (0.580,0.506)
+(0.620,0.593) (1.420,0.644) (1.460,1.022) (1.500,0.692) (1.540,0.838) (1.580,0.937)
+(2.500,0.875)};
+\addlegendentry{data, $J^\pi$ with $l=J+\frac12$}
+% labels
+\node[font=\scriptsize, anchor=west]  at (axis cs:0.40,-2.18) {\nuc{3}{He}};
+\node[font=\scriptsize, anchor=south] at (axis cs:0.40,0.78) {\nuc{13}{C}, \nuc{15}{O}};
+\node[font=\scriptsize, anchor=west]  at (axis cs:0.80,0.593) {\nuc{207}{Pb}};
+\node[font=\scriptsize, anchor=west]  at (axis cs:0.54,0.091) {\nuc{57}{Fe}};
+\node[font=\scriptsize, anchor=north] at (axis cs:1.44,-1.24) {\nuc{9}{Be}};
+\node[font=\scriptsize, anchor=south east] at (axis cs:1.43,1.05) {\nuc{39}{Ca}};
+\node[font=\scriptsize, anchor=north east] at (axis cs:2.40,-1.92) {\nuc{17}{O}};
+\node[font=\scriptsize, anchor=north] at (axis cs:3.44,-1.65) {\nuc{41}{Ca}};
+\node[font=\scriptsize, anchor=west]  at (axis cs:4.60,-1.474) {\nuc{209}{Pb}};
+\end{axis}
+\end{tikzpicture}
+\caption{Schmidt diagram for odd-neutron nuclei.
+Markers as in \cref{fig:schmidt_p}.
+For $j=l+\half$ the Schmidt value is $\mu_n$ for every $j$.}
+\label{fig:schmidt_n}
+\end{figure}
+
+\paragraph{How to read the diagram.}
+\begin{enumerate}[nosep]
+  \item The data separate into two groups according to parity, exactly as the spin--orbit-coupled shell model predicts.
+        Within each group the trend with $j$ follows the corresponding line.
+  \item Almost all points lie \emph{between} the two lines, closer to the centre than the Schmidt value of their own line.
+        This is the empirical ``Schmidt limit'' (\cref{sec:limits}).
+  \item Nuclei next to doubly-magic cores lie closest to the lines.
+        Mid-shell and deformed nuclei (for example \nuc{23}{Na}) lie far from them.
+\end{enumerate}
+
+% =====================================================================
+\section{Comparison with experiment and significance}
+\label{sec:experiment}
+
+\subsection{Nuclei next to doubly-magic cores}
+
+The extreme single-particle model should work best for nuclei with one nucleon more or one nucleon less than a doubly-magic nucleus.
+\Cref{tab:magic} compares these nuclei with the Schmidt values.
+
+\begin{table}[ht]
+\centering
+\caption{Ground-state moments of nuclei with one particle or one hole outside a doubly-magic core, compared with the Schmidt values (in $\muN$).
+LS-closed cores contain both spin--orbit partners of every occupied $l$; jj-closed cores do not.}
+\label{tab:magic}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{llllrrr}
+\toprule
+core & nucleus & $J^\pi$ & configuration & $\mu_{\rm exp}$ & $\mu_{\rm Schmidt}$ & $\Delta\mu$\\
+\midrule
+\nuc{16}{O} (LS) & \nuc{15}{N} & $1/2^-$ & $\pi p_{1/2}^{-1}$ & $-0.283$ & $-0.264$ & $-0.019$\\
+                 & \nuc{15}{O} & $1/2^-$ & $\nu p_{1/2}^{-1}$ & $0.719$  & $0.638$  & $+0.081$\\
+                 & \nuc{17}{F} & $5/2^+$ & $\pi d_{5/2}$      & $4.721$  & $4.793$  & $-0.072$\\
+                 & \nuc{17}{O} & $5/2^+$ & $\nu d_{5/2}$      & $-1.894$ & $-1.913$ & $+0.019$\\
+\midrule
+\nuc{40}{Ca} (LS)& \nuc{39}{K}  & $3/2^+$ & $\pi d_{3/2}^{-1}$ & $0.391$ & $0.124$  & $+0.267$\\
+                 & \nuc{39}{Ca} & $3/2^+$ & $\nu d_{3/2}^{-1}$ & $1.022$ & $1.148$  & $-0.126$\\
+                 & \nuc{41}{Sc} & $7/2^-$ & $\pi f_{7/2}$      & $5.431$ & $5.793$  & $-0.362$\\
+                 & \nuc{41}{Ca} & $7/2^-$ & $\nu f_{7/2}$      & $-1.595$& $-1.913$ & $+0.318$\\
+\midrule
+\nuc{208}{Pb} (jj)& \nuc{207}{Tl} & $1/2^+$ & $\pi s_{1/2}^{-1}$ & $1.876$ & $2.793$ & $-0.917$\\
+                 & \nuc{207}{Pb} & $1/2^-$ & $\nu p_{1/2}^{-1}$ & $0.593$ & $0.638$  & $-0.045$\\
+                 & \nuc{209}{Bi} & $9/2^-$ & $\pi h_{9/2}$      & $4.092$ & $2.624$  & $+1.468$\\
+                 & \nuc{209}{Pb} & $9/2^+$ & $\nu g_{9/2}$      & $-1.474$& $-1.913$ & $+0.440$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The pattern is systematic:
+\begin{itemize}[nosep]
+  \item next to \nuc{16}{O}, the deviations are below $0.1\,\muN$;
+  \item next to \nuc{40}{Ca}, they are $0.1$--$0.4\,\muN$;
+  \item next to \nuc{208}{Pb}, they reach $1.5\,\muN$ (\nuc{209}{Bi}), but the moment of \nuc{207}{Pb} is still close to the Schmidt value;
+  \item in all cases except \nuc{15}{N} and \nuc{15}{O} the deviation points towards the centre of the Schmidt band, i.e.\ towards $g_lj$.
+\end{itemize}
+
+\subsection{The Schmidt limits}
+\label{sec:limits}
+
+The observation that the data lie between the lines has can be explained by the following
+
+\begin{proposition}[Schmidt limits]\label{prop:limits}
+Let a state $|J,M{=}J\rangle$ be an eigenstate of the total spin $\vS^2$ with $S=\half$, and let all nucleons whose orbital motion or spin contributes to the moment have the same $g_l$ and $g_s$.
+Then, for any admixture of orbital configurations, $\mu$ lies between the two Schmidt values $\mu_{j=l+1/2}(J)$ and $\mu_{j=l-1/2}(J)$.
+\end{proposition}
+
+\begin{proof}
+With $\vJ=\vL+\vS$ we have $\mu=[g_lJ+(g_s-g_l)\langle S_z\rangle]\muN$, see \eq{eq:mugs}.
+By the projection theorem,
+\begin{equation*}
+  \langle S_z\rangle=\frac{\langle\vS\cdot\vJ\rangle}{J+1},\qquad
+  \vS\cdot\vJ=\tfrac12\left(\vJ^2+\vS^2-\vL^2\right).
+\end{equation*}
+For $S=\half$, the orbital angular momentum can only be $L=J-\half$ or $L=J+\half$.
+Expanding the state in components with definite $L$, $\langle\vL^2\rangle$ is a weighted average of $(J-\half)(J+\half)$ and $(J+\half)(J+\tfrac32)$, so $\langle S_z\rangle$ is the same weighted average of the two values \eq{eq:sz}, $+\half$ and $-J/[2(J+1)]$.
+Since $\mu$ is linear in $\langle S_z\rangle$, it lies between the two Schmidt values.
+\end{proof}
+
+The proposition explains why mixing of orbital configurations alone cannot move the moment outside the band.
+However, its assumptions can be violated in two ways:
+\begin{itemize}[nosep]
+  \item the total spin is not $\half$: spin-flip excitations of the core give admixtures with $S=\tfrac32$ and with spin carried by core nucleons;
+  \item the nucleons do not all have the same $g$-factors: core nucleons of the other kind contribute with different $g_l$ and $g_s$, and two-body currents modify the operator itself.
+\end{itemize}
+The few points that do lie outside the band in \cref{fig:schmidt_p,fig:schmidt_n} are in light nuclei: \nuc{3}{H} lies above the upper proton line, \nuc{3}{He} below the lower neutron line, and \nuc{13}{C} and \nuc{15}{O} slightly above the upper neutron line.
+In the $A=3$ system the excess is a well-established effect of meson-exchange currents.
+
+\subsection{Significance of the Schmidt lines}
+\label{sec:significance}
+
+\paragraph{A parameter-free test of the shell model.}
+The Schmidt values depend only on $j$, on the family $j=l\pm\half$ and on the free nucleon moments.
+There is nothing to fit.
+The radial wave function, the depth of the potential and the strength of the spin--orbit term do not enter.
+The agreement in \cref{tab:magic} near \nuc{16}{O} is therefore a non-trivial success of the independent-particle picture.
+
+\paragraph{Evidence for strong spin--orbit coupling.}
+The data split into two families according to parity, i.e.\ according to whether the spin is parallel or antiparallel to $\vl$.
+This requires $j$-$j$ coupling of the odd nucleon.
+In 1949 Mayer~\cite{Mayer1949} and Haxel, Jensen and Suess~\cite{HJS1949} pointed out that the orbitals predicted by their shell model with a strong spin--orbit term agree with the Schmidt groups of the measured moments, as well as with the measured spins.
+
+\paragraph{A diagnostic tool for $l$ and parity.}
+For a given $J$ the two families have opposite parity.
+Before parities could be measured directly, the measured moment decided which line a nucleus belongs to.
+That assigned $l=J\mp\half$, and hence the parity.
+For example, an odd-proton nucleus with $J=\half$ and $\mu\approx-0.1$ must be $p_{1/2}$, not $s_{1/2}$ (\nuc{89}{Y}, \nuc{107,109}{Ag}).
+The same logic is used today for exotic nuclei: laser spectroscopy measures the spin and moment of short-lived ground states and isomers along isotopic chains, and the moment identifies the orbital of the unpaired nucleon~\cite{Neyens2003}.
+A well-known example is the inversion of the proton $f_{5/2}$ and $p_{3/2}$ orbitals in neutron-rich copper, seen through the ground-state spin $5/2^-$ and moment of \nuc{75}{Cu}~\cite{Flanagan2009}.
+
+\paragraph{A probe beyond the independent-particle model.}
+The deviations from the Schmidt values are systematic and measurable with high precision.
+They carry information on configuration mixing (core polarization), on non-nucleonic degrees of freedom (meson-exchange currents, $\Delta$ excitations), and on deformation.
+The next section discusses these effects.
+The same physics is responsible for the quenching of spin--isospin strength in Gamow--Teller $\beta$ decay and $M1$ transitions~\cite{Towner1987,Arima1987}.
+
+% =====================================================================
+\section{Mirror nuclei: isoscalar and isovector moments}
+\label{sec:mirror}
+
+Mirror nuclei have the numbers of protons and neutrons interchanged.
+With isospin symmetry, their wave functions are related by $\tau_3\to-\tau_3$.
+Using \eq{eq:isospin}, the magnetic moment operator splits into an isoscalar part, which is the same in both mirror partners, and an isovector part, which changes sign.
+The sum and the difference of the mirror moments therefore isolate the two parts:
+\begin{align}
+  \mu_{\rm IS}&\equiv\mu(T_3)+\mu(-T_3)=J+\left(g_s^p+g_s^n-1\right)\langle S_z\rangle
+               =J+0.760\,\langle S_z\rangle ,\label{eq:muIS}\\
+  \mu_{\rm IV}&\equiv\mu(\text{odd }p)-\mu(\text{odd }n). \label{eq:muIV}
+\end{align}
+To derive \eq{eq:muIS}, note that the isoscalar operator, summed over both mirror partners, is
+\begin{equation}
+  2\sum_k\left(g_l^{(0)}\vl_k+g_s^{(0)}\vs_k\right)=\vL+1.760\,\vS,
+\end{equation}
+and $\langle L_z\rangle=J-\langle S_z\rangle$.
+Here $\langle S_z\rangle$ is the expectation value of the \emph{total} nuclear spin in the state $M=J$.
+It is a model-independent quantity extracted from data, provided isospin symmetry holds~\cite{Sugimoto1969}.
+
+\begin{table}[ht]
+\centering
+\caption{Sums (isoscalar) and differences (isovector) of mirror moments, in $\muN$, compared with the Schmidt values.
+$\langle S_z\rangle$ is obtained from \eq{eq:muIS}; its single-particle value is \eq{eq:sz}.}
+\label{tab:mirror}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{lllrrrrrr}
+\toprule
+$A$ & pair & orbit & $\mu_{\rm IS}^{\rm exp}$ & $\mu_{\rm IS}^{\rm Sch}$ &
+$\mu_{\rm IV}^{\rm exp}$ & $\mu_{\rm IV}^{\rm Sch}$ & $\langle S_z\rangle^{\rm exp}$ &
+$\langle S_z\rangle^{\rm sp}$\\
+\midrule
+3  & \nuc{3}{H}/\nuc{3}{He}   & $s_{1/2}$       & $0.851$ & $0.880$ & $5.107$  & $4.706$  & $0.463$  & $0.5$\\
+15 & \nuc{15}{N}/\nuc{15}{O}  & $p_{1/2}^{-1}$ & $0.436$ & $0.373$ & $-1.002$ & $-0.902$ & $-0.085$ & $-0.167$\\
+17 & \nuc{17}{F}/\nuc{17}{O}  & $d_{5/2}$      & $2.828$ & $2.880$ & $6.615$  & $6.706$  & $0.431$  & $0.5$\\
+39 & \nuc{39}{K}/\nuc{39}{Ca} & $d_{3/2}^{-1}$ & $1.413$ & $1.272$ & $-0.630$ & $-1.024$ & $-0.114$ & $-0.3$\\
+41 & \nuc{41}{Sc}/\nuc{41}{Ca}& $f_{7/2}$      & $3.836$ & $3.880$ & $7.025$  & $7.706$  & $0.442$  & $0.5$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:mirror} shows:
+\begin{itemize}[nosep]
+  \item The isoscalar sums are within about $0.15\,\muN$ of the single-particle values.
+        Because $g_s^{(0)}$ is small, the isoscalar moment is dominated by the orbital term $J$ and is insensitive to the spin structure.
+  \item The extracted $\langle S_z\rangle$ is systematically smaller in magnitude than the single-particle value: the spin of the odd nucleon is partly cancelled by the core.
+  \item The isovector parts deviate more.
+        They are reduced in magnitude for $A=17$, $39$, $41$ and \emph{enhanced} for $A=3$ (no core at all) and $A=15$ (no first-order core polarization), where exchange currents are the dominant correction.
+\end{itemize}
+
+% =====================================================================
+\section{Odd--odd nuclei: the additivity rule}
+\label{sec:oddodd}
+
+In an odd--odd nucleus, the last proton in orbit $j_p$ and the last neutron in orbit $j_n$ couple to $J$.
+If each carries its own $g$-factor ($g_p\equiv g_{j_p}$, $g_n\equiv g_{j_n}$), then within $|j_pj_n;J\rangle$ the moment operator is $\muN(g_p\vj_p+g_n\vj_n)$.
+The projection theorem with
+\begin{equation}
+\begin{aligned}
+  \vj_p\cdot\vJ&=\tfrac12\left[J(J+1)+j_p(j_p+1)-j_n(j_n+1)\right],\\
+  \vj_n\cdot\vJ&=\tfrac12\left[J(J+1)+j_n(j_n+1)-j_p(j_p+1)\right]
+\end{aligned}
+\end{equation}
+gives the \emph{additivity rule}
+\begin{keybox}[Additivity rule]
+\begin{equation}\label{eq:additivity}
+  \frac{\mu}{\muN}=\frac{J}{2}\left[(g_p+g_n)+(g_p-g_n)\,
+  \frac{j_p(j_p+1)-j_n(j_n+1)}{J(J+1)}\right].
+\end{equation}
+\end{keybox}
+\noindent
+The $g$-factors are best taken from the measured moments of the neighbouring odd-$A$ nuclei.
+The rule is widely used to identify proton--neutron configurations of odd--odd ground states and isomers.
+
+\paragraph{Example.}
+For the deuteron \nuc{2}{H}, $j_p=j_n=\half$ in $s$ states and $J=1$, so \eq{eq:additivity} gives
+\begin{equation}
+  \mu=\mu_p+\mu_n=0.880\,\muN .
+\end{equation}
+The measured $0.857\,\muN$ is smaller because of the $D$-state admixture in the deuteron.
+
+\paragraph{Example.}
+For \nuc{14}{N} ($1^+$, $\pi p_{1/2}^{-1}\,\nu p_{1/2}^{-1}$), Schmidt $g$-factors give $\mu=0.373\,\muN$, and $g$-factors from the measured moments of \nuc{15}{N} and \nuc{15}{O} give $\mu=0.436\,\muN$.
+The measured value is $0.404\,\muN$.
+
+% =====================================================================
+\section{How magnetic moments are measured}
+\label{sec:measure}
+
+A short overview, for orientation~\cite{Neyens2003}:
+\begin{itemize}[itemsep=2pt]
+  \item \emph{Nuclear magnetic resonance} (NMR) of stable nuclei measures the Larmor frequency $\omega_L=g\muN B/\hbar$ with very high precision.
+        The diamagnetic shielding by the electrons must be corrected for.
+  \item \emph{Atomic hyperfine structure}, today mostly by \emph{collinear laser spectroscopy} on radioactive beams (ISOLDE, JYFL, TRIUMF, NSCL/FRIB), gives the magnetic hyperfine constant
+        \begin{equation}
+          A=\frac{\mu B_e(0)}{IJ_e},
+        \end{equation}
+        where $B_e(0)$ is the field of the electrons at the nucleus and $J_e$ the electronic angular momentum.
+        Ratios of $A$ for isotopes of the same element give ratios of moments, up to the small \emph{hyperfine anomaly} caused by the finite distribution of nuclear magnetization (Bohr--Weisskopf effect).
+  \item \emph{$\beta$-NMR} uses the asymmetry of $\beta$ emission from spin-polarized short-lived nuclei.
+  \item \emph{Perturbed angular distributions and correlations} (TDPAD, TDPAC) measure the precession of aligned excited states, mainly isomers, in a magnetic field.
+        They give $g$-factors of states with lifetimes from nanoseconds upwards.
+\end{itemize}
+The sign of $\mu$ is measured in most of these methods.
+The spin $J$ is often determined in the same experiment, which makes the combination of $J$ and $\mu$ a powerful identification of the configuration.
+
+% =====================================================================
+\section{Summary}
+\label{sec:summary}
+
+\begin{keybox}[What the Schmidt lines tell us]
+\begin{enumerate}[nosep, leftmargin=1.4em]
+  \item In the extreme single-particle model the moment of an odd-$A$ nucleus is fixed by $J$, by the family $j=l\pm\half$ and by the free nucleon moments, \eq{eq:schmidt}.
+        Paired nucleons do not contribute; a hole has the same moment as a particle.
+  \item The two lines bracket the orbital value $g_lJ$ and are separated by a distance proportional to $g_s-g_l$.
+  \item Measured moments fall into two families according to parity: evidence for $j$-$j$ coupling and the spin--orbit force.
+        A measured $\mu$ assigns $l$ and the parity.
+  \item Nearly all moments lie between the lines.
+        With total spin $\half$ and equal $g$-factors this is a theorem; deviations outside the band require spin polarization or exchange currents.
+  \item Mirror moments separate isoscalar and isovector parts; odd--odd moments follow from the additivity rule.
+\end{enumerate}
+\end{keybox}
+
+% =====================================================================
+% \section{Exercises}
+% \label{sec:exercises}
+
+% \begin{exercise}[Projection theorem]
+% Prove \cref{prop:projection}. Then derive \eq{eq:lande} from it, and check the
+% result for $l=0$.
+% \end{exercise}
+
+% \begin{exercise}[Clebsch--Gordan derivation]
+% Derive the state \eq{eq:CGstate} by applying the lowering operator to the
+% stretched state $|l,l\rangle|\up\rangle$ and requiring orthogonality. Use it to
+% obtain \eq{eq:schmidt_lo} without the projection theorem.
+% \end{exercise}
+
+% \begin{exercise}[Reading the table]
+% (a) Verify a few entries of \cref{tab:schmidt}.
+% (b) At which $j$ does the proton $j=l-\half$ line change sign, and why?
+% (c) Explain why the neutron $j=l+\half$ value does not depend on $j$.
+% (d) Show that for large $j$ the separation of the two lines tends to $g_s-g_l$.
+% \end{exercise}
+
+% \begin{exercise}[Assigning orbitals]
+% Use the Schmidt lines to assign the orbital and the parity of the odd nucleon:
+% (a) odd $Z$, $J=\half$, $\mu=-0.137$;
+% (b) odd $Z$, $J=\tfrac92$, $\mu=6.17$;
+% (c) odd $N$, $J=\tfrac32$, $\mu=+0.84$;
+% (d) odd $Z$, $J=\tfrac32$, $\mu=+0.39$.
+% Compare with the measured parities (\nuc{89}{Y}, \nuc{93}{Nb}, \nuc{135}{Ba},
+% \nuc{39}{K}) and with the shell-model level ordering.
+% \end{exercise}
+
+% \begin{exercise}[Schmidt limits]
+% Prove \cref{prop:limits}. Which of its assumptions fails for an odd-proton nucleus
+% in which the core neutrons carry orbital angular momentum? In which direction
+% does such a contribution shift the moment?
+% \end{exercise}
+
+% \begin{exercise}[Particles and holes]
+% (a) Show \eq{eq:jn}. (b) For the $d_{5/2}^n$ configuration with seniority one,
+% compute $\mu$ and $Q/Q_{\rm sp}$ from \eq{eq:Qjn} for $n=1,3,5$. (c) Explain the
+% different behaviour of $\mu$ and $Q$ using the transformation of a particle into
+% a hole.
+% \end{exercise}
+
+% \begin{exercise}[Mirror nuclei]
+% Derive \eq{eq:muIS}. Reproduce the $\langle S_z\rangle$ column of
+% \cref{tab:mirror} and compare with the single-particle values. Why is
+% $\mu_{\rm IS}$ much less sensitive to the nuclear structure than $\mu_{\rm IV}$?
+% \end{exercise}
+
+% \begin{exercise}[Odd--odd nuclei]
+% (a) Derive the additivity rule \eq{eq:additivity}.
+% (b) The deuteron is a mixture of ${}^3S_1$ and ${}^3D_1$. Show that
+% $\mu_d=\mu_p+\mu_n-\tfrac32\big(\mu_p+\mu_n-\tfrac12\big)P_D$, where $P_D$ is the
+% $D$-state probability, and extract $P_D$ from $\mu_d=0.857\,\muN$.
+% (c) \nuc{6}{Li} has $J^\pi=1^+$ and $\mu=0.822$. Compare the $j$-$j$ coupling
+% prediction $(\pi p_{3/2}\,\nu p_{3/2})_{1^+}$ with Schmidt $g$-factors and the
+% $LS$-coupling prediction $({}^3S_1)$. Which coupling scheme is closer?
+% \end{exercise}
+
+% \begin{exercise}[Core polarization]
+% For the cores \nuc{16}{O}, \nuc{40}{Ca}, \nuc{48}{Ca}, \nuc{56}{Ni}, \nuc{90}{Zr},
+% \nuc{132}{Sn} and \nuc{208}{Pb}, list the spin--orbit partner pairs
+% $\jg\to\jl$ (for protons and neutrons separately) that allow a $1^+$
+% particle--hole excitation. Where do you expect the largest first-order deviations
+% from the Schmidt values for nuclei with one nucleon outside the core?
+% \end{exercise}
+
+% \begin{exercise}[Effective $g$-factors, numerical]
+% Use the \texttt{magnetic\_dipole} and \texttt{jp} columns of the LiveChart
+% ground-state table for all odd-$A$ nuclei.
+% (a) Plot the Schmidt diagram and determine the fraction of nuclei that lie
+% between the lines.
+% (b) Restrict the data to nuclei within one nucleon of a doubly-magic core and fit
+% a common factor $q_s$ in $g_s^{\rm eff}=q_sg_s^{\rm free}$, separately for protons
+% and neutrons.
+% (c) Repeat (b) for all spherical nuclei and comment on the difference.
+% \end{exercise}
+
+% \begin{exercise}[Semiclassical moment]
+% In the vector model, the time-averaged moment is the projection of
+% $g_l\vl+g_s\vs$ onto $\vj$, with $|\vj|=\sqrt{j(j+1)}$. Show that this gives
+% $\mu_{\rm cl}=g_j\sqrt{j(j+1)}$ with the same $g_j$ as \eq{eq:lande}, and explain
+% the difference from the quantum-mechanical definition \eq{eq:mudef}.
+% \end{exercise}
+
+% =====================================================================
+\begin{thebibliography}{99}
+\bibitem{Schmidt1937} T.~Schmidt, \emph{\"Uber die magnetischen Momente der
+  Atomkerne}, Z.\ Phys.\ \textbf{106}, 358 (1937).
+\bibitem{Mayer1949} M.~G.~Mayer, Phys.\ Rev.\ \textbf{75}, 1969 (1949).
+\bibitem{HJS1949} O.~Haxel, J.~H.~D.~Jensen and H.~E.~Suess, Phys.\ Rev.\
+  \textbf{75}, 1766 (1949).
+\bibitem{CastelTowner} B.~Castel and I.~S.~Towner, \emph{Modern Theories of Nuclear
+  Moments} (Clarendon Press, Oxford, 1990).
+\bibitem{CODATA2018} E.~Tiesinga, P.~J.~Mohr, D.~B.~Newell and B.~N.~Taylor,
+  \emph{CODATA recommended values of the fundamental physical constants: 2018},
+  Rev.\ Mod.\ Phys.\ \textbf{93}, 025010 (2021).
+\bibitem{BM1} A.~Bohr and B.~R.~Mottelson, \emph{Nuclear Structure, Vol.~I:
+  Single-Particle Motion} (Benjamin, New York, 1969), Sec.~3-3.
+\bibitem{Stone2005} N.~J.~Stone, \emph{Table of nuclear magnetic dipole and
+  electric quadrupole moments}, At.\ Data Nucl.\ Data Tables \textbf{90}, 75 (2005).
+\bibitem{Stone2019} N.~J.~Stone, \emph{Table of recommended nuclear magnetic dipole
+  moments}, IAEA report INDC(NDS)-0794 (2019).
+\bibitem{Neyens2003} G.~Neyens, \emph{Nuclear magnetic and quadrupole moments for
+  nuclear structure research on exotic nuclei}, Rep.\ Prog.\ Phys.\ \textbf{66},
+  633 (2003).
+\bibitem{Flanagan2009} K.~T.~Flanagan \emph{et al.}, Phys.\ Rev.\ Lett.\
+  \textbf{103}, 142501 (2009).
+\bibitem{Towner1987} I.~S.~Towner, \emph{Quenching of spin operators in the
+  calculation of radiative and beta decays}, Phys.\ Rep.\ \textbf{155}, 263 (1987).
+\bibitem{Arima1987} A.~Arima, K.~Shimizu, W.~Bentz and H.~Hyuga, \emph{Nuclear
+  magnetic properties and Gamow--Teller transitions}, Adv.\ Nucl.\ Phys.\
+  \textbf{18}, 1 (1987).
+\bibitem{Sugimoto1969} K.~Sugimoto, Phys.\ Rev.\ \textbf{182}, 1051 (1969).
+\end{thebibliography}
+
+\end{document}
